@@ -3,7 +3,7 @@
   <h1>Strevia</h1>
   <p><b>片源、播放、下载、投屏，都在一个窗口里。</b></p>
   <p>
-    <img src="https://img.shields.io/badge/version-0.1.5-1f6feb?style=flat-square" alt="version" />
+    <img src="https://img.shields.io/badge/version-0.1.6-1f6feb?style=flat-square" alt="version" />
     <img src="https://img.shields.io/badge/platform-Windows%20%7C%20macOS%20%7C%20Linux-2ea043?style=flat-square" alt="platforms" />
     <img src="https://img.shields.io/badge/Android-arm64-3ddc84?style=flat-square" alt="android" />
   </p>
@@ -43,6 +43,12 @@ Strevia 是一个使用 Rust + Tauri2 开发的影视聚合播放器。
 **下一集提前备好**<br>
 推送的那一刻起，整部剧每一集的播放地址就开始准备。电视播完自动接上，不用临时解析。
 
+**弹幕能挂上，也能调**<br>
+点播可以挂弹幕：内置公共服务、自建的兼容接口、本地文件三种来源；字号、颜色、速度、显示区域、屏蔽词都能改。桌面直接渲染进画面，手机走独立覆盖层，两边效果一致。
+
+**直播有节目单，也能回看**<br>
+频道按天拉节目表，正在播什么、播到哪一段一目了然；节目结束的点一下就回看，不用等重播。
+
 **老 Mac 也能打开**<br>
 最低支持 macOS 12，Intel 和 Apple 芯片共用一个安装包。
 
@@ -76,6 +82,15 @@ Strevia 是一个使用 Rust + Tauri2 开发的影视聚合播放器。
 - 跳过片头片尾，可分别设置时长
 - 自动连播：一集结束自动接下一集
 - 回拖缓存：往回拖进度条不断声
+
+### 弹幕
+
+- 点播播放时自动拉取该片的弹幕，按时间点滚动、顶部、底部三类分别显示
+- 三种来源：内置公共服务（只读）、自建 `danmu_api` / 弹弹play 兼容接口、本地文件；可先测连通性再启用
+- 可调：字号、统一着色、不透明度、滚动速度、时间偏移、显示区域
+- 滚动 / 顶部 / 底部三类可单独关掉，支持最大行数与屏蔽词（每行一条，包含即屏蔽）
+- 桌面端由内嵌 mpv 直接渲染进画面；安卓端走独立覆盖层，随包的 libmpv 的 libass 没有字体后端，走 ASS 会一条都不显示
+- 只对点播生效，直播不挂弹幕
 
 ### 五套皮肤
 
@@ -126,6 +141,10 @@ Strevia 是一个使用 Rust + Tauri2 开发的影视聚合播放器。
 - 导入直播源，按分组浏览频道
 - 频道测速与线路标记，挑快的看
 - 频道表与测速结果会本地留存，切走再回来不必重新测
+- **节目单**：按频道拉取 EPG 节目表，默认接口已内置，也可以直接填 XMLTV 地址；拉不到会明确提示过期或失败，不会静默空着
+- **回看**：每条节目标注「正在播 / 可回看」，点一下即回看；要求频道地址自带 `catchup` 参数，不支持的频道置灰并说明原因
+- 频道名里的画质后缀（HD / FHD / 4K 之类）自动剥离，节目单与选台列表都按干净名字显示；台标缺失时用名称派生色占位
+- 直播用内嵌 mpv 播放时，一样能开设置侧页调 EQ 与画面，影视专属的跳过片头、去广、连播不会混进来
 
 ### 语言与外观
 
@@ -148,11 +167,11 @@ Strevia 是一个使用 Rust + Tauri2 开发的影视聚合播放器。
 
 | 平台 | 文件 |
 | --- | --- |
-| macOS | `Strevia-0.1.5-MacOS-Universal-Installer.pkg` |
-| Windows x64 | `Strevia-0.1.5-Windows-x64-Installer.exe` |
-| Windows arm64 | `Strevia-0.1.5-Windows-arm64-Installer.exe` |
-| Linux x86_64 | `Strevia-0.1.5-Linux-x86_64-Installer` |
-| Android | `Strevia-0.1.5-Android-Phone-arm64-v8a-Installer.apk` |
+| macOS | `Strevia-0.1.6-MacOS-Universal-Installer.pkg` |
+| Windows x64 | `Strevia-0.1.6-Windows-x64-Installer.exe` |
+| Windows arm64 | `Strevia-0.1.6-Windows-arm64-Installer.exe` |
+| Linux x86_64 | `Strevia-0.1.6-Linux-x86_64-Installer` |
+| Android | `Strevia-0.1.6-Android-Phone-arm64-v8a-Installer.apk` |
 
 ## 安装
 
@@ -167,8 +186,8 @@ Strevia 是一个使用 Rust + Tauri2 开发的影视聚合播放器。
 给安装器加执行权限后直接运行：
 
 ```bash
-chmod +x Strevia-0.1.5-Linux-x86_64-Installer
-./Strevia-0.1.5-Linux-x86_64-Installer
+chmod +x Strevia-0.1.6-Linux-x86_64-Installer
+./Strevia-0.1.6-Linux-x86_64-Installer
 ```
 
 **Android**<br>
@@ -237,6 +256,12 @@ As long as your device and the TV stay on the same local network, the cast guard
 **The next episode is already prepared**<br>
 From the moment you start casting, playback addresses for every episode are prepared in the background. When one ends, the next one is ready to go.
 
+**Danmaku you can actually tune**<br>
+On-demand playback can pull danmaku from a built-in public service, your own compatible endpoint, or a local file — with font size, colour, speed, display area and block rules all adjustable. Desktop draws them straight into the video; Android uses a dedicated overlay so both sides look the same.
+
+**Live TV with a schedule and catch-up**<br>
+Pull a channel's EPG for the day, see what's on and how far in it is, then jump into catch-up with one click.
+
 **Runs on older Macs**<br>
 macOS 12 and up, with a single universal build for Intel and Apple silicon.
 
@@ -264,6 +289,15 @@ The download engine is built in. No ffmpeg, no command-line utilities.
 - Skip intro and outro, with adjustable durations
 - Auto-play next episode
 - Backward seeking with a proper back buffer
+
+### Danmaku
+
+- Danmaku for on-demand titles, drawn as scrolling, top and bottom tracks
+- Three sources: a built-in public service (read-only), your own `danmu_api` / danmaku-compatible endpoint, or a local file — test connectivity before enabling
+- Adjustable font size, colour override, opacity, scroll speed, time offset and display area
+- Scrolling, top and bottom tracks can each be turned off, with a row limit and a block-word list (one per line, case-insensitive)
+- Desktop renders them inside the video through embedded mpv; Android uses a separate overlay, because the bundled libmpv has no font backend for libass
+- On-demand only — live streams carry no danmaku
 
 ### Casting to a TV
 
@@ -302,6 +336,10 @@ The download engine is built in. No ffmpeg, no command-line utilities.
 - Import live source lists and browse by group
 - Channel speed tests and route markers
 - Lists and test results are cached locally, so switching away and back is instant
+- **EPG**: pull a channel's schedule; a default endpoint is built in and plain XMLTV URLs work too — outdated or failed loads are reported instead of leaving the list empty
+- **Catch-up**: every programme is marked playing or replayable and can be opened with one click; it needs a `catchup` parameter in the channel URL, and channels without one are greyed out with a reason
+- Quality suffixes in channel names (HD / FHD / 4K and friends) are stripped, so schedules and the channel list show clean names; missing logos fall back to a colour derived from the name
+- Live playback through embedded mpv gets the same settings panel for EQ and picture; on-demand-only options such as skip intro, ad skipping and auto-next stay out of it
 
 ### Languages and appearance
 
@@ -324,11 +362,11 @@ All installers are on the [Releases](https://github.com/Darling-Lee/Strevia/rele
 
 | Platform | File |
 | --- | --- |
-| macOS | `Strevia-0.1.5-MacOS-Universal-Installer.pkg` |
-| Windows x64 | `Strevia-0.1.5-Windows-x64-Installer.exe` |
-| Windows arm64 | `Strevia-0.1.5-Windows-arm64-Installer.exe` |
-| Linux x86_64 | `Strevia-0.1.5-Linux-x86_64-Installer` |
-| Android | `Strevia-0.1.5-Android-Phone-arm64-v8a-Installer.apk` |
+| macOS | `Strevia-0.1.6-MacOS-Universal-Installer.pkg` |
+| Windows x64 | `Strevia-0.1.6-Windows-x64-Installer.exe` |
+| Windows arm64 | `Strevia-0.1.6-Windows-arm64-Installer.exe` |
+| Linux x86_64 | `Strevia-0.1.6-Linux-x86_64-Installer` |
+| Android | `Strevia-0.1.6-Android-Phone-arm64-v8a-Installer.apk` |
 
 ## Installation
 
@@ -339,8 +377,8 @@ All installers are on the [Releases](https://github.com/Darling-Lee/Strevia/rele
 **Linux** — Make the installer executable and run it:
 
 ```bash
-chmod +x Strevia-0.1.5-Linux-x86_64-Installer
-./Strevia-0.1.5-Linux-x86_64-Installer
+chmod +x Strevia-0.1.6-Linux-x86_64-Installer
+./Strevia-0.1.6-Linux-x86_64-Installer
 ```
 
 **Android** — Allow installing apps from unknown sources before installing the APK.
@@ -363,4 +401,4 @@ Issues and suggestions are welcome in [Issues](https://github.com/Darling-Lee/St
 
 ---
 
-<p align="center"><sub>Strevia 0.1.5 · Windows · macOS · Linux · Android</sub></p>
+<p align="center"><sub>Strevia 0.1.6 · Windows · macOS · Linux · Android</sub></p>
