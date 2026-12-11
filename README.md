@@ -3,7 +3,7 @@
   <h1>Strevia</h1>
   <p><b>片源、播放、下载、投屏，都在一个窗口里。</b></p>
   <p>
-    <img src="https://img.shields.io/badge/version-0.1.6-1f6feb?style=flat-square" alt="version" />
+    <img src="https://img.shields.io/badge/version-0.1.8-1f6feb?style=flat-square" alt="version" />
     <img src="https://img.shields.io/badge/platform-Windows%20%7C%20macOS%20%7C%20Linux-2ea043?style=flat-square" alt="platforms" />
     <img src="https://img.shields.io/badge/Android-arm64-3ddc84?style=flat-square" alt="android" />
   </p>
@@ -69,7 +69,7 @@ Strevia 是一个使用 Rust + Tauri2 开发的影视聚合播放器。
 - 支持标准苹果CMS接口片源，可同时配置多个站点
 - 分类浏览、关键词搜索、详情页与选集
 - 收藏与观看历史，跨会话保留
-- 内置网页播放地址解析，遇到需要解析的站点不用跳出应用
+- **解析配置**：可维护多个解析源（名称、接口、代理、序号），影视源解析接口直接下拉选择；解析走解析源自己的代理方向，失败自动反向回退
 
 ### 播放
 
@@ -87,6 +87,8 @@ Strevia 是一个使用 Rust + Tauri2 开发的影视聚合播放器。
 
 - 点播播放时自动拉取该片的弹幕，按时间点滚动、顶部、底部三类分别显示
 - 三种来源：内置公共服务（只读）、自建 `danmu_api` / 弹弹play 兼容接口、本地文件；可先测连通性再启用
+- 内置服务按 WJ（默认）→ DMFL → SYEM → HHHT → DECOTV 顺序逐个回退，先直连后代理
+- 自动匹配不准时，可以手选剧名、手选分集
 - 可调：字号、统一着色、不透明度、滚动速度、时间偏移、显示区域
 - 滚动 / 顶部 / 底部三类可单独关掉，支持最大行数与屏蔽词（每行一条，包含即屏蔽）
 - 桌面端由内嵌 mpv 直接渲染进画面；安卓端走独立覆盖层，随包的 libmpv 的 libass 没有字体后端，走 ASS 会一条都不显示
@@ -124,10 +126,14 @@ Strevia 是一个使用 Rust + Tauri2 开发的影视聚合播放器。
 
 ### 下载
 
-- 内置下载引擎，支持 HLS、DASH 与直链，不需要安装任何外部工具
+- 内置下载引擎，支持 HLS、DASH、Smooth Streaming（ISM）与直链，不需要安装任何外部工具
+- DASH 音视频分离的流按双轨下载后合流，不再一律拒绝
 - 多任务同时下载，可自行调整同时下载的任务数
 - 单个任务可分片并行，档位可调到很高；网络不好时调低更稳
 - 断点续传、失败自动重试、限速、自定义请求头
+- 任务实时落盘：被强杀、崩溃或直接退出后重开，任务仍在列表里，从已下载分片继续，不会从头再来
+- 签名地址过期会自动重取，鉴权头随任务下发，不会出现「新地址配旧头」
+- TS 转 MP4 覆盖 HEVC 与 AV1，这两类片源不必再回退成 `.ts`
 - 自动挑选最合适的轨道
 - **异常片段处理**：能识别多初始化段、中途换分辨率、时长断裂这类问题。默认全部保留（无损优先）；开启"自动跳过异常片段"后，异常总时长不超过 20% 时丢弃并输出 MP4，超过 20% 时全部保留、改输出 TS，宁可文件大一点也不误删内容
 
@@ -136,11 +142,18 @@ Strevia 是一个使用 Rust + Tauri2 开发的影视聚合播放器。
   <p><sub>下载设置：并发、重试、超时、限速、异常片段处理全部开放</sub></p>
 </div>
 
+### 智能去广
+
+- 分片级 URL 形态识别：源站完全不写广告标记时，开头贴片也能认出来并跳过
+- 判定要叠加多条独立证据，同时受总丢弃比例上限约束；超出上限整层作废 —— 宁可不跳，也不错删正片
+- 播放与下载共用同一套判据；开启「自动跳过异常片段」时同样生效，任务详情会区分按形态判定出的广告分片数
+
 ### 直播
 
 - 导入直播源，按分组浏览频道
 - 频道测速与线路标记，挑快的看
-- 频道表与测速结果会本地留存，切走再回来不必重新测
+- 频道表与测速结果会本地留存，切走再回来不必重新测；也可手动重新获取频道
+- **回看校验**：回看是否真的成功由服务端判定，源站忽略回看参数、实际仍在直播时会明确提示并自动重试一次，不误报成功
 - **节目单**：按频道拉取 EPG 节目表，默认接口已内置，也可以直接填 XMLTV 地址；拉不到会明确提示过期或失败，不会静默空着
 - **回看**：每条节目标注「正在播 / 可回看」，点一下即回看；要求频道地址自带 `catchup` 参数，不支持的频道置灰并说明原因
 - 频道名里的画质后缀（HD / FHD / 4K 之类）自动剥离，节目单与选台列表都按干净名字显示；台标缺失时用名称派生色占位
@@ -151,6 +164,7 @@ Strevia 是一个使用 Rust + Tauri2 开发的影视聚合播放器。
 - 简体中文、繁體中文、English
 - 浅色 / 深色跟随系统
 - 侧页打开时控制栏不会自己消失，关掉再重新计时
+- 手机版播放窗控件点按切换：点一下画面收起按钮与侧页，再点一下唤回
 
 ## 系统要求
 
@@ -167,11 +181,11 @@ Strevia 是一个使用 Rust + Tauri2 开发的影视聚合播放器。
 
 | 平台 | 文件 |
 | --- | --- |
-| macOS | `Strevia-0.1.6-MacOS-Universal-Installer.pkg` |
-| Windows x64 | `Strevia-0.1.6-Windows-x64-Installer.exe` |
-| Windows arm64 | `Strevia-0.1.6-Windows-arm64-Installer.exe` |
-| Linux x86_64 | `Strevia-0.1.6-Linux-x86_64-Installer` |
-| Android | `Strevia-0.1.6-Android-Phone-arm64-v8a-Installer.apk` |
+| macOS | `Strevia-0.1.8-MacOS-Universal-Installer.pkg` |
+| Windows x64 | `Strevia-0.1.8-Windows-x64-Installer.exe` |
+| Windows arm64 | `Strevia-0.1.8-Windows-arm64-Installer.exe` |
+| Linux x86_64 | `Strevia-0.1.8-Linux-x86_64-Installer` |
+| Android | `Strevia-0.1.8-Android-Phone-arm64-v8a-Installer.apk` |
 
 ## 安装
 
@@ -186,8 +200,8 @@ Strevia 是一个使用 Rust + Tauri2 开发的影视聚合播放器。
 给安装器加执行权限后直接运行：
 
 ```bash
-chmod +x Strevia-0.1.6-Linux-x86_64-Installer
-./Strevia-0.1.6-Linux-x86_64-Installer
+chmod +x Strevia-0.1.8-Linux-x86_64-Installer
+./Strevia-0.1.8-Linux-x86_64-Installer
 ```
 
 **Android**<br>
@@ -202,7 +216,7 @@ chmod +x Strevia-0.1.6-Linux-x86_64-Installer
 先看限速是不是设了上限；网络不稳时把分片并发调低反而更快；失败重试次数过高会让慢速源拖很久。
 
 **数据存在哪里？**<br>
-片源配置、收藏、历史、下载任务都保存在本机，不上传任何服务器。换机时可以导出再导入。
+片源配置、收藏、历史、下载任务都保存在本机，不上传任何服务器。换机时可以按类别（影视 / 直播 / 解析 / 历史 / 收藏 / 设置）导出、备份与恢复；缓存与已下载的文件不参与。
 
 **支持哪些片源？**<br>
 标准苹果CMS接口的站点。片源需要你自己准备和配置。
@@ -275,7 +289,7 @@ The download engine is built in. No ffmpeg, no command-line utilities.
 - Standard Apple CMS (v10) sources, multiple sites at once
 - Category browsing, search, details and episode lists
 - Favorites and watch history, kept between sessions
-- Built-in page resolution for sources that need it
+- **Parse sources**: keep several endpoints (name, API, proxy, order) and pick one per film source from a dropdown; each parse source uses its own proxy direction and falls back the other way when it fails
 
 ### Playback
 
@@ -294,6 +308,8 @@ The download engine is built in. No ffmpeg, no command-line utilities.
 
 - Danmaku for on-demand titles, drawn as scrolling, top and bottom tracks
 - Three sources: a built-in public service (read-only), your own `danmu_api` / danmaku-compatible endpoint, or a local file — test connectivity before enabling
+- Built-in services are tried in order (WJ → DMFL → SYEM → HHHT → DECOTV), direct first and then through the proxy
+- Pick the title or the episode by hand when automatic matching misses
 - Adjustable font size, colour override, opacity, scroll speed, time offset and display area
 - Scrolling, top and bottom tracks can each be turned off, with a row limit and a block-word list (one per line, case-insensitive)
 - Desktop renders them inside the video through embedded mpv; Android uses a separate overlay, because the bundled libmpv has no font backend for libass
@@ -319,10 +335,14 @@ The download engine is built in. No ffmpeg, no command-line utilities.
 
 ### Downloads
 
-- Built-in engine for HLS, DASH and direct links — no external binaries
+- Built-in engine for HLS, DASH, Smooth Streaming (ISM) and direct links — no external binaries
+- Split audio/video DASH streams are downloaded on two tracks and muxed instead of being refused
 - Several downloads at once, with an adjustable task limit
 - Per-task parallel segments, adjustable from conservative to aggressive
 - Resume, automatic retries, speed limiting and custom request headers
+- Tasks are persisted as they run: after a force-quit or a crash, the task is still listed and resumes from the segments already on disk
+- Expired signed URLs are re-resolved and auth headers travel with the task, so a fresh URL never meets stale headers
+- TS-to-MP4 covers HEVC and AV1, so those streams no longer fall back to `.ts`
 - Automatic selection of the best track
 - **Handling broken streams**: detects multiple init segments, mid-stream resolution changes and duration gaps. By default everything is kept; with "skip abnormal segments" enabled, abnormal groups under 20% of total duration are dropped and the result is an MP4, while anything above 20% keeps every segment and falls back to TS — never silently deleting content
 
@@ -331,11 +351,18 @@ The download engine is built in. No ffmpeg, no command-line utilities.
   <p><sub>Download settings: concurrency, retries, timeouts, speed limit and broken-stream handling</sub></p>
 </div>
 
+### Ad skipping
+
+- Segment-level URL pattern detection: even when a source writes no ad markers at all, an opening ad is still recognised and skipped
+- A verdict needs several independent signals plus a cap on the total share that may be dropped; past the cap the whole layer is discarded — better to keep an ad than to cut real content
+- Playback and downloads share the same rules, and "skip abnormal segments" applies them too; task details separate ads found by pattern
+
 ### Live TV
 
 - Import live source lists and browse by group
 - Channel speed tests and route markers
-- Lists and test results are cached locally, so switching away and back is instant
+- Lists and test results are cached locally, so switching away and back is instant, and channels can be re-fetched on demand
+- **Catch-up verification**: whether catch-up really took effect is confirmed server-side; when a source ignores the catch-up parameter and keeps streaming live, you get a clear notice and one automatic retry instead of a false success
 - **EPG**: pull a channel's schedule; a default endpoint is built in and plain XMLTV URLs work too — outdated or failed loads are reported instead of leaving the list empty
 - **Catch-up**: every programme is marked playing or replayable and can be opened with one click; it needs a `catchup` parameter in the channel URL, and channels without one are greyed out with a reason
 - Quality suffixes in channel names (HD / FHD / 4K and friends) are stripped, so schedules and the channel list show clean names; missing logos fall back to a colour derived from the name
@@ -346,6 +373,7 @@ The download engine is built in. No ffmpeg, no command-line utilities.
 - Simplified Chinese, Traditional Chinese and English
 - Light and dark follow the system
 - The control bar stays put while side panels are open
+- On Android, player controls toggle by tap: one tap hides the buttons and side panels, another brings them back
 
 ## Requirements
 
@@ -362,11 +390,11 @@ All installers are on the [Releases](https://github.com/Darling-Lee/Strevia/rele
 
 | Platform | File |
 | --- | --- |
-| macOS | `Strevia-0.1.6-MacOS-Universal-Installer.pkg` |
-| Windows x64 | `Strevia-0.1.6-Windows-x64-Installer.exe` |
-| Windows arm64 | `Strevia-0.1.6-Windows-arm64-Installer.exe` |
-| Linux x86_64 | `Strevia-0.1.6-Linux-x86_64-Installer` |
-| Android | `Strevia-0.1.6-Android-Phone-arm64-v8a-Installer.apk` |
+| macOS | `Strevia-0.1.8-MacOS-Universal-Installer.pkg` |
+| Windows x64 | `Strevia-0.1.8-Windows-x64-Installer.exe` |
+| Windows arm64 | `Strevia-0.1.8-Windows-arm64-Installer.exe` |
+| Linux x86_64 | `Strevia-0.1.8-Linux-x86_64-Installer` |
+| Android | `Strevia-0.1.8-Android-Phone-arm64-v8a-Installer.apk` |
 
 ## Installation
 
@@ -377,8 +405,8 @@ All installers are on the [Releases](https://github.com/Darling-Lee/Strevia/rele
 **Linux** — Make the installer executable and run it:
 
 ```bash
-chmod +x Strevia-0.1.6-Linux-x86_64-Installer
-./Strevia-0.1.6-Linux-x86_64-Installer
+chmod +x Strevia-0.1.8-Linux-x86_64-Installer
+./Strevia-0.1.8-Linux-x86_64-Installer
 ```
 
 **Android** — Allow installing apps from unknown sources before installing the APK.
@@ -389,7 +417,7 @@ chmod +x Strevia-0.1.6-Linux-x86_64-Installer
 
 **Downloads are slow.** Check the speed limit first. Lowering segment concurrency often helps on unstable networks, and very high retry counts can make a slow source drag on.
 
-**Where is my data?** Sources, favorites, history and download tasks stay on your device. Nothing is uploaded. You can export and import them when switching machines.
+**Where is my data?** Sources, favorites, history and download tasks stay on your device. Nothing is uploaded. When switching machines you can export, back up and restore them by category (film / live / parse / history / favorites / settings); caches and downloaded files are left out.
 
 **Which sources are supported?** Standard Apple CMS (v10) APIs. You provide and configure the sources yourself.
 
@@ -401,4 +429,4 @@ Issues and suggestions are welcome in [Issues](https://github.com/Darling-Lee/St
 
 ---
 
-<p align="center"><sub>Strevia 0.1.6 · Windows · macOS · Linux · Android</sub></p>
+<p align="center"><sub>Strevia 0.1.8 · Windows · macOS · Linux · Android</sub></p>
