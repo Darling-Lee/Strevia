@@ -3,7 +3,7 @@
   <h1>Strevia</h1>
   <p><b>片源、播放、下载、投屏，都在一个窗口里。</b></p>
   <p>
-    <img src="https://img.shields.io/badge/version-0.1.8-1f6feb?style=flat-square" alt="version" />
+    <img src="https://img.shields.io/badge/version-0.1.9-1f6feb?style=flat-square" alt="version" />
     <img src="https://img.shields.io/badge/platform-Windows%20%7C%20macOS%20%7C%20Linux-2ea043?style=flat-square" alt="platforms" />
     <img src="https://img.shields.io/badge/Android-arm64-3ddc84?style=flat-square" alt="android" />
   </p>
@@ -31,11 +31,17 @@ Strevia 是一个使用 Rust + Tauri2 开发的影视聚合播放器。
 **一个窗口，从找片到投到电视**<br>
 浏览、详情、选集、播放、下载、投屏，都在同一个应用里完成。
 
+**搜索不用等慢源**<br>
+跨源搜索并行进行，哪个源先查到就先显示结果，慢源不挡路；同一关键词 5 分钟内复用上次结果。
+
 **五套皮肤，整套重做**<br>
 深色、浅色、深海、松林、樱雾。换肤是整套界面一起换，不是局部换个颜色；也可以跟随系统自动切换。
 
 **手机不是"另一个 App"**<br>
 安卓版和桌面版是同一套界面、同一套功能。皮肤一样，投屏一样，下载引擎也一样。
+
+**手机播放不轻易被打断**<br>
+切到后台不会被系统立刻回收，回来接着播；屏幕常亮可开，横屏时左上角返回键先回到竖屏，竖屏才是退出播放。
 
 **投屏之后可以走开**<br>
 只要设备与电视保持在同一个局域网内：投屏守护会替你盯着电视，播到哪了、下一集有没有就绪，随时能看；切集、暂停、继续，随时能动手。就算把播放页关掉，投屏也不会断。
@@ -68,6 +74,9 @@ Strevia 是一个使用 Rust + Tauri2 开发的影视聚合播放器。
 
 - 支持标准苹果CMS接口片源，可同时配置多个站点
 - 分类浏览、关键词搜索、详情页与选集
+- 跨源并行搜索：多个源同时查，谁先返回就先显示谁的结果；同关键词 5 分钟内复用结果
+- 无分类名的 JSON 接口源：按源站真实分类 ID 生成分类，每个分类独立翻页；确实取不到分类时回退「最新」
+- 侧栏源站搜索框即时过滤；影视列表缓存 3 小时、直播 24 小时，点「刷新」主动更新，改/删源立即失效
 - 收藏与观看历史，跨会话保留
 - **解析配置**：可维护多个解析源（名称、接口、代理、序号），影视源解析接口直接下拉选择；解析走解析源自己的代理方向，失败自动反向回退
 
@@ -77,7 +86,9 @@ Strevia 是一个使用 Rust + Tauri2 开发的影视聚合播放器。
 - 音频五段 EQ 与画面调节（亮度、对比度、饱和度、色调、伽马），支持画面旋转与水平/垂直翻转
 - 四线程预取：边播边把后续分片提前缓存到本地，网络波动时也不容易卡
 - 倍速 0.75×–3×，会记住你上次选的档位
-- 多画质切换
+- 画质下拉：首项固定「自动」，同分辨率多码率自动补带宽后缀；只有真正多码率清单才出现该控件
+- 播放窗最小 960×646（画面严格 16:9），侧页固定宽度并列，不再挤压或错位
+- 手机版播放后台驻留 + 屏幕常亮，切后台不被回收，回来续播；横屏左上角返回键先回到竖屏
 - 手势控制与键盘快捷键
 - 跳过片头片尾，可分别设置时长
 - 自动连播：一集结束自动接下一集
@@ -181,11 +192,11 @@ Strevia 是一个使用 Rust + Tauri2 开发的影视聚合播放器。
 
 | 平台 | 文件 |
 | --- | --- |
-| macOS | `Strevia-0.1.8-MacOS-Universal-Installer.pkg` |
-| Windows x64 | `Strevia-0.1.8-Windows-x64-Installer.exe` |
-| Windows arm64 | `Strevia-0.1.8-Windows-arm64-Installer.exe` |
-| Linux x86_64 | `Strevia-0.1.8-Linux-x86_64-Installer` |
-| Android | `Strevia-0.1.8-Android-Phone-arm64-v8a-Installer.apk` |
+| macOS | `Strevia-0.1.9-MacOS-Universal-Installer.pkg` |
+| Windows x64 | `Strevia-0.1.9-Windows-x64-Installer.exe` |
+| Windows arm64 | `Strevia-0.1.9-Windows-arm64-Installer.exe` |
+| Linux x86_64 | `Strevia-0.1.9-Linux-x86_64-Installer` |
+| Android | `Strevia-0.1.9-Android-Phone-arm64-v8a-Installer.apk` |
 
 ## 安装
 
@@ -200,8 +211,8 @@ Strevia 是一个使用 Rust + Tauri2 开发的影视聚合播放器。
 给安装器加执行权限后直接运行：
 
 ```bash
-chmod +x Strevia-0.1.8-Linux-x86_64-Installer
-./Strevia-0.1.8-Linux-x86_64-Installer
+chmod +x Strevia-0.1.9-Linux-x86_64-Installer
+./Strevia-0.1.9-Linux-x86_64-Installer
 ```
 
 **Android**<br>
@@ -258,11 +269,17 @@ Add the sites you already use, then browse, search and play them in one place. K
 **One window, from browsing to the TV**<br>
 Browse, pick an episode, play, download and cast without bouncing between a browser, a player and a download tool.
 
+**Search doesn't wait for slow sources**<br>
+Sources are searched in parallel: results appear as soon as each one answers, and identical queries are reused for five minutes.
+
 **Five themes, fully redrawn**<br>
 Dark, Light, Ocean, Forest and Sakura. Switching a theme repaints the whole interface — main window and player together — or just follow the system.
 
 **The phone app is not a different app**<br>
 Android and desktop share the same interface and the same features: same themes, same casting, same download engine.
+
+**Playback on the phone survives the background**<br>
+Switching away no longer kills playback — come back and it resumes. Keep the screen on if you like; in landscape, the top-left back button returns to portrait first.
 
 **Walk away while it casts**<br>
 As long as your device and the TV stay on the same local network, the cast guard keeps an eye on the TV: progress, the next episode, and controls for switching, pausing or stopping. Close the player page — casting keeps running. Switching networks or dropping off the LAN interrupts the cast.
@@ -288,6 +305,9 @@ The download engine is built in. No ffmpeg, no command-line utilities.
 
 - Standard Apple CMS (v10) sources, multiple sites at once
 - Category browsing, search, details and episode lists
+- Parallel cross-source search: results appear as each source answers; identical queries are reused for five minutes
+- JSON APIs with no category names: real category IDs become categories, each with its own pagination; falls back to "Latest" when no category info exists
+- A search box in the source sidebar filters sites instantly; film lists are cached for three hours and live lists for 24 hours, with manual refresh and instant invalidation when sources change
 - Favorites and watch history, kept between sessions
 - **Parse sources**: keep several endpoints (name, API, proxy, order) and pick one per film source from a dropdown; each parse source uses its own proxy direction and falls back the other way when it fails
 
@@ -298,7 +318,9 @@ The download engine is built in. No ffmpeg, no command-line utilities.
 - Five-band audio EQ and picture controls (brightness, contrast, saturation, hue, gamma), plus rotation and horizontal/vertical flip
 - Four-thread prefetch: upcoming segments are cached ahead of playback, so network hiccups don't interrupt viewing
 - Playback speed from 0.75× to 3×, remembered for next time
-- Multiple quality levels
+- Quality menu with a fixed "Auto" entry; same-resolution variants get a bitrate suffix, and it only appears for genuinely multi-bitrate playlists
+- Minimum player window 960×646 (16:9 video area); side panels keep a fixed width instead of squeezing the video
+- On Android, playback stays alive in the background with optional screen-on; in landscape, the top-left back button returns to portrait first
 - Touch gestures and keyboard shortcuts
 - Skip intro and outro, with adjustable durations
 - Auto-play next episode
@@ -390,11 +412,11 @@ All installers are on the [Releases](https://github.com/Darling-Lee/Strevia/rele
 
 | Platform | File |
 | --- | --- |
-| macOS | `Strevia-0.1.8-MacOS-Universal-Installer.pkg` |
-| Windows x64 | `Strevia-0.1.8-Windows-x64-Installer.exe` |
-| Windows arm64 | `Strevia-0.1.8-Windows-arm64-Installer.exe` |
-| Linux x86_64 | `Strevia-0.1.8-Linux-x86_64-Installer` |
-| Android | `Strevia-0.1.8-Android-Phone-arm64-v8a-Installer.apk` |
+| macOS | `Strevia-0.1.9-MacOS-Universal-Installer.pkg` |
+| Windows x64 | `Strevia-0.1.9-Windows-x64-Installer.exe` |
+| Windows arm64 | `Strevia-0.1.9-Windows-arm64-Installer.exe` |
+| Linux x86_64 | `Strevia-0.1.9-Linux-x86_64-Installer` |
+| Android | `Strevia-0.1.9-Android-Phone-arm64-v8a-Installer.apk` |
 
 ## Installation
 
@@ -405,8 +427,8 @@ All installers are on the [Releases](https://github.com/Darling-Lee/Strevia/rele
 **Linux** — Make the installer executable and run it:
 
 ```bash
-chmod +x Strevia-0.1.8-Linux-x86_64-Installer
-./Strevia-0.1.8-Linux-x86_64-Installer
+chmod +x Strevia-0.1.9-Linux-x86_64-Installer
+./Strevia-0.1.9-Linux-x86_64-Installer
 ```
 
 **Android** — Allow installing apps from unknown sources before installing the APK.
@@ -429,4 +451,4 @@ Issues and suggestions are welcome in [Issues](https://github.com/Darling-Lee/St
 
 ---
 
-<p align="center"><sub>Strevia 0.1.8 · Windows · macOS · Linux · Android</sub></p>
+<p align="center"><sub>Strevia 0.1.9 · Windows · macOS · Linux · Android</sub></p>
