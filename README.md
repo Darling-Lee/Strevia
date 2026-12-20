@@ -184,7 +184,7 @@ Strevia 是一个使用 Rust + Tauri2 开发的影视聚合播放器。
 | Windows | Windows 10 及以上，x64 或 arm64 |
 | macOS | macOS 12.0 及以上，Intel / Apple 芯片通用 |
 | Linux | x86_64 |
-| Android | 8.0 及以上，arm64-v8a |
+| Android | 9.0 及以上，arm64-v8a |
 
 ## 下载
 
@@ -404,7 +404,7 @@ The download engine is built in. No ffmpeg, no command-line utilities.
 | Windows | Windows 10 or later, x64 or arm64 |
 | macOS | macOS 12.0 or later, universal build |
 | Linux | x86_64 |
-| Android | Android 8.0 or later, arm64-v8a |
+| Android | Android 9.0 or later, arm64-v8a |
 
 ## Download
 
