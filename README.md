@@ -1,7 +1,7 @@
 <div align="center">
   <img src="docs/assets/icon.png" width="96" alt="Strevia" />
   <h1>Strevia</h1>
-  <p><b>片源、播放、下载、投屏，都在一个窗口里。</b></p>
+  <p><b>片源、播放、下载、投屏，都在一个应用里。</b></p>
   <p>
     <img src="https://img.shields.io/badge/version-0.1.9-1f6feb?style=flat-square" alt="version" />
     <img src="https://img.shields.io/badge/platform-Windows%20%7C%20macOS%20%7C%20Linux-2ea043?style=flat-square" alt="platforms" />
@@ -246,7 +246,7 @@ M3U / TXT 格式的频道清单，支持远程地址、本地文件和直接粘�
 # English
 
 <div align="center">
-  <p><b>Your sources, player, downloads and casting — in one window.</b></p>
+  <p><b>Your sources, player, downloads and casting — in one app.</b></p>
 </div>
 
 ## What is Strevia
