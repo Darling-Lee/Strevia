@@ -3,7 +3,7 @@
   <h1>Strevia</h1>
   <p><b>片源、播放、下载、投屏，都在一个应用里。</b></p>
   <p>
-    <img src="https://img.shields.io/badge/version-0.1.9-1f6feb?style=flat-square" alt="version" />
+    <img src="https://img.shields.io/badge/version-0.2.0-1f6feb?style=flat-square" alt="version" />
     <img src="https://img.shields.io/badge/platform-Windows%20%7C%20macOS%20%7C%20Linux-2ea043?style=flat-square" alt="platforms" />
     <img src="https://img.shields.io/badge/Android-arm64-3ddc84?style=flat-square" alt="android" />
   </p>
@@ -42,6 +42,9 @@ Strevia 是一个使用 Rust + Tauri2 开发的影视聚合播放器。
 
 **手机播放不轻易被打断**<br>
 切到后台不会被系统立刻回收，回来接着播；屏幕常亮可开，横屏时左上角返回键先回到竖屏，竖屏才是退出播放。
+
+**手机播放换成网页内核**<br>
+安卓版改用增强版艺术播放器（WebView 解码），不再依赖内嵌 mpv 的原生上屏链路；部分机型的有声无画、闪屏、画面顿挫随之消失。画面五项、旋转、翻转、长宽比和四线程预取都照常可用。
 
 **投屏之后可以走开**<br>
 只要设备与电视保持在同一个局域网内：投屏守护会替你盯着电视，播到哪了、下一集有没有就绪，随时能看；切集、暂停、继续，随时能动手。就算把播放页关掉，投屏也不会断。
@@ -82,9 +85,12 @@ Strevia 是一个使用 Rust + Tauri2 开发的影视聚合播放器。
 
 ### 播放
 
-- 内嵌 mpv 播放器：解码能力更强，流媒体格式支持更广（HLS、DASH、直链与直播流）
-- 音频五段 EQ 与画面调节（亮度、对比度、饱和度、色调、伽马），支持画面旋转与水平/垂直翻转
-- 四线程预取：边播边把后续分片提前缓存到本地，网络波动时也不容易卡
+- 桌面端内嵌 mpv 播放器：解码能力更强，流媒体格式支持更广（HLS、DASH、直链与直播流）
+- 安卓端使用增强版艺术播放器（WebView + hls.js），不再打包内嵌 mpv，设备兼容性更好
+- 音频五段 EQ（桌面 mpv）与画面调节（亮度、对比度、饱和度、色调、伽马），支持画面旋转、水平/垂直翻转与长宽比；手机版同样可调画面五项、旋转、翻转与长宽比
+- 四线程预取：桌面 mpv 与艺术播放器（含手机版）都把后续分片提前缓存到本地，网络波动时也不容易卡；艺术播放器开启「预载下一集」时还会提前为下一集预取，切集直接命中本地缓存
+- 待播缓存与回拖缓存可按秒调整（桌面版还可设定预取缓存大小，手机版固定 4 线程 / 128 MiB）
+- 手机版支持自动进入全屏（横屏）
 - 倍速 0.75×–3×，会记住你上次选的档位
 - 画质下拉：首项固定「自动」，同分辨率多码率自动补带宽后缀；只有真正多码率清单才出现该控件
 - 播放窗最小 960×646（画面严格 16:9），侧页固定宽度并列，不再挤压或错位
@@ -102,7 +108,7 @@ Strevia 是一个使用 Rust + Tauri2 开发的影视聚合播放器。
 - 自动匹配不准时，可以手选剧名、手选分集
 - 可调：字号、统一着色、不透明度、滚动速度、时间偏移、显示区域
 - 滚动 / 顶部 / 底部三类可单独关掉，支持最大行数与屏蔽词（每行一条，包含即屏蔽）
-- 桌面端由内嵌 mpv 直接渲染进画面；安卓端走独立覆盖层，随包的 libmpv 的 libass 没有字体后端，走 ASS 会一条都不显示
+- 桌面端由内嵌 mpv 直接渲染进画面；安卓端随艺术播放器在独立覆盖层渲染，两边效果一致
 - 只对点播生效，直播不挂弹幕
 
 ### 五套皮肤
@@ -168,7 +174,7 @@ Strevia 是一个使用 Rust + Tauri2 开发的影视聚合播放器。
 - **节目单**：按频道拉取 EPG 节目表，默认接口已内置，也可以直接填 XMLTV 地址；拉不到会明确提示过期或失败，不会静默空着
 - **回看**：每条节目标注「正在播 / 可回看」，点一下即回看；要求频道地址自带 `catchup` 参数，不支持的频道置灰并说明原因
 - 频道名里的画质后缀（HD / FHD / 4K 之类）自动剥离，节目单与选台列表都按干净名字显示；台标缺失时用名称派生色占位
-- 直播用内嵌 mpv 播放时，一样能开设置侧页调 EQ 与画面，影视专属的跳过片头、去广、连播不会混进来
+- 直播同样能开设置侧页调画面（桌面端内嵌 mpv 还可调 EQ），影视专属的跳过片头、去广、连播不会混进来
 
 ### 语言与外观
 
@@ -192,11 +198,11 @@ Strevia 是一个使用 Rust + Tauri2 开发的影视聚合播放器。
 
 | 平台 | 文件 |
 | --- | --- |
-| macOS | `Strevia-0.1.9-MacOS-Universal-Installer.pkg` |
-| Windows x64 | `Strevia-0.1.9-Windows-x64-Installer.exe` |
-| Windows arm64 | `Strevia-0.1.9-Windows-arm64-Installer.exe` |
-| Linux x86_64 | `Strevia-0.1.9-Linux-x86_64-Installer` |
-| Android | `Strevia-0.1.9-Android-Phone-arm64-v8a-Installer.apk` |
+| macOS | `Strevia-0.2.0-MacOS-Universal-Installer.pkg` |
+| Windows x64 | `Strevia-0.2.0-Windows-x64-Installer.exe` |
+| Windows arm64 | `Strevia-0.2.0-Windows-arm64-Installer.exe` |
+| Linux x86_64 | `Strevia-0.2.0-Linux-x86_64-Installer` |
+| Android | `Strevia-0.2.0-Android-Phone-arm64-v8a-Installer.apk` |
 
 ## 安装
 
@@ -211,8 +217,8 @@ Strevia 是一个使用 Rust + Tauri2 开发的影视聚合播放器。
 给安装器加执行权限后直接运行：
 
 ```bash
-chmod +x Strevia-0.1.9-Linux-x86_64-Installer
-./Strevia-0.1.9-Linux-x86_64-Installer
+chmod +x Strevia-0.2.0-Linux-x86_64-Installer
+./Strevia-0.2.0-Linux-x86_64-Installer
 ```
 
 **Android**<br>
@@ -281,6 +287,9 @@ Android and desktop share the same interface and the same features: same themes,
 **Playback on the phone survives the background**<br>
 Switching away no longer kills playback — come back and it resumes. Keep the screen on if you like; in landscape, the top-left back button returns to portrait first.
 
+**Phone playback moves to the WebView kernel**<br>
+Android now runs the enhanced ArtPlayer (WebView decoding) and no longer relies on the embedded mpv surface path, so audio-without-picture, flicker and stutter on some phones are gone. Picture controls, rotation, flip, aspect ratio and four-thread prefetch all carry over.
+
 **Walk away while it casts**<br>
 As long as your device and the TV stay on the same local network, the cast guard keeps an eye on the TV: progress, the next episode, and controls for switching, pausing or stopping. Close the player page — casting keeps running. Switching networks or dropping off the LAN interrupts the cast.
 
@@ -314,9 +323,12 @@ The download engine is built in. No ffmpeg, no command-line utilities.
 ### Playback
 
 - Built-in player: HLS, DASH, direct links and live streams
-- Embedded mpv engine: stronger decoding and broader streaming-format support
-- Five-band audio EQ and picture controls (brightness, contrast, saturation, hue, gamma), plus rotation and horizontal/vertical flip
-- Four-thread prefetch: upcoming segments are cached ahead of playback, so network hiccups don't interrupt viewing
+- Desktop runs the embedded mpv engine for stronger decoding and broader streaming-format support
+- Android runs the enhanced ArtPlayer (WebView + hls.js) and no longer bundles embedded mpv
+- Five-band audio EQ (desktop mpv) and picture controls (brightness, contrast, saturation, hue, gamma), plus rotation, horizontal/vertical flip and aspect ratio — all adjustable on the phone too
+- Four-thread prefetch: desktop mpv and ArtPlayer (including the phone) cache upcoming segments ahead of playback, so network hiccups don't interrupt viewing; with "preload next episode" on, ArtPlayer also prefetches the next episode so switching starts from local cache
+- Wait and back buffer adjustable in seconds (desktop can also set the prefetch cache size; the phone uses a fixed 4 threads / 128 MiB)
+- Auto fullscreen (landscape) on the phone
 - Playback speed from 0.75× to 3×, remembered for next time
 - Quality menu with a fixed "Auto" entry; same-resolution variants get a bitrate suffix, and it only appears for genuinely multi-bitrate playlists
 - Minimum player window 960×646 (16:9 video area); side panels keep a fixed width instead of squeezing the video
@@ -334,7 +346,7 @@ The download engine is built in. No ffmpeg, no command-line utilities.
 - Pick the title or the episode by hand when automatic matching misses
 - Adjustable font size, colour override, opacity, scroll speed, time offset and display area
 - Scrolling, top and bottom tracks can each be turned off, with a row limit and a block-word list (one per line, case-insensitive)
-- Desktop renders them inside the video through embedded mpv; Android uses a separate overlay, because the bundled libmpv has no font backend for libass
+- Desktop renders them inside the video through embedded mpv; Android renders them in the ArtPlayer overlay so both sides look the same
 - On-demand only — live streams carry no danmaku
 
 ### Casting to a TV
@@ -388,7 +400,7 @@ The download engine is built in. No ffmpeg, no command-line utilities.
 - **EPG**: pull a channel's schedule; a default endpoint is built in and plain XMLTV URLs work too — outdated or failed loads are reported instead of leaving the list empty
 - **Catch-up**: every programme is marked playing or replayable and can be opened with one click; it needs a `catchup` parameter in the channel URL, and channels without one are greyed out with a reason
 - Quality suffixes in channel names (HD / FHD / 4K and friends) are stripped, so schedules and the channel list show clean names; missing logos fall back to a colour derived from the name
-- Live playback through embedded mpv gets the same settings panel for EQ and picture; on-demand-only options such as skip intro, ad skipping and auto-next stay out of it
+- Live playback also gets the settings panel for picture (plus EQ on desktop mpv); on-demand-only options such as skip intro, ad skipping and auto-next stay out of it
 
 ### Languages and appearance
 
@@ -412,11 +424,11 @@ All installers are on the [Releases](https://github.com/Darling-Lee/Strevia/rele
 
 | Platform | File |
 | --- | --- |
-| macOS | `Strevia-0.1.9-MacOS-Universal-Installer.pkg` |
-| Windows x64 | `Strevia-0.1.9-Windows-x64-Installer.exe` |
-| Windows arm64 | `Strevia-0.1.9-Windows-arm64-Installer.exe` |
-| Linux x86_64 | `Strevia-0.1.9-Linux-x86_64-Installer` |
-| Android | `Strevia-0.1.9-Android-Phone-arm64-v8a-Installer.apk` |
+| macOS | `Strevia-0.2.0-MacOS-Universal-Installer.pkg` |
+| Windows x64 | `Strevia-0.2.0-Windows-x64-Installer.exe` |
+| Windows arm64 | `Strevia-0.2.0-Windows-arm64-Installer.exe` |
+| Linux x86_64 | `Strevia-0.2.0-Linux-x86_64-Installer` |
+| Android | `Strevia-0.2.0-Android-Phone-arm64-v8a-Installer.apk` |
 
 ## Installation
 
@@ -427,8 +439,8 @@ All installers are on the [Releases](https://github.com/Darling-Lee/Strevia/rele
 **Linux** — Make the installer executable and run it:
 
 ```bash
-chmod +x Strevia-0.1.9-Linux-x86_64-Installer
-./Strevia-0.1.9-Linux-x86_64-Installer
+chmod +x Strevia-0.2.0-Linux-x86_64-Installer
+./Strevia-0.2.0-Linux-x86_64-Installer
 ```
 
 **Android** — Allow installing apps from unknown sources before installing the APK.
@@ -451,4 +463,4 @@ Issues and suggestions are welcome in [Issues](https://github.com/Darling-Lee/St
 
 ---
 
-<p align="center"><sub>Strevia 0.1.9 · Windows · macOS · Linux · Android</sub></p>
+<p align="center"><sub>Strevia 0.2.0 · Windows · macOS · Linux · Android</sub></p>
